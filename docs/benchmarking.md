@@ -67,3 +67,25 @@ The harness supplies integer day positions to the strategies. Each indexed varia
 Keep direct rule evaluation for individual dates and range traversal. For long offsets, skip complete calendar years using a computed count of weekdays, distinct closures and effective overrides. This cut observed latency for 10,000-day offsets by roughly an order of magnitude relative to direct scanning. It adds no retained day index. The cost of the same approach on a one-day forward move was comparable to direct scanning, around 0.28 µs in both cases.
 
 Repeated long counts are a clear weakness of direct traversal. Prefix sums make warm counts and large offsets cheap. A bit set is compact and particularly effective for enumeration. Both trade setup cost and retained storage for speed on repeated queries over a fixed window. The public API has no fixed working window or assumed reuse pattern. Building a new century index on every customisation took over 5 ms here, while making two overrides in the API took less than 0.1 µs. Revisit indexing if real workloads repeatedly query the same long spans and can amortise construction.
+
+## Forked check on 15 December 2026
+
+A subsequent `benchmarks/run.sh --ci` in a normal terminal completed all
+210 trials. The [forked results](../benchmarks/results/forked.csv) use the
+same host, JDK, heap, GC and [source hashes](../benchmarks/results/inputs.sha256)
+as the exploratory run. The temporary source export had no Git metadata.
+The input manifest and the JAR digest tie it to the verified build.
+See [raw JSON digest](../benchmarks/results/forked.sha256) for
+`benchmarks/target/run.xskDUCGw/results-1.json`. Its neighbouring log records
+JVM flags, the five equivalence checks and all measured iterations.
+
+The API averaged 203 µs forwards and 150 µs backwards at 10,000 working
+days, compared with 2,126 µs and 2,030 µs for direct scanning. Four threads
+classified 28.7 million dates per second through the API. A cold century
+count cost 5.21 ms and allocated about 2.27 MB. The prefix strategy took
+5.37 ms and 2.42 MB cold, then 1.48 ns for the specific warm count.
+That warm case reads two precomputed totals for a fixed span. It is
+especially sensitive to compiler optimisation. Customising the calendar
+took about 100 ns through the API and 7.55 ms when rebuilding a prefix index.
+These short forked measurements support the same design choice. They
+are unsuitable for establishing small differences between close scores.

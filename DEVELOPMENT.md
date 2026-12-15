@@ -26,7 +26,8 @@ comments and blanks. Generated files, Python and the JMH harness are separate.
 | Independent fixtures | 77,066 fully classified dates and 7,799 additional Easter dates |
 | Navigation invariants | 76,701 dates on three standard calendars, all within the fixture interval |
 | JaCoCo 0.8.14 | 283/283 lines, 144/144 branches across all production logic |
-| PIT 1.20.3, direct Gregor engine | 254/262 killed (96.95%), eight reviewed survivors, zero unresolved |
+| Maven PIT 1.20.3 | 251/262 killed (95.80%), 11 survivors, zero uncovered or unresolved |
+| PIT 1.20.3, isolated Gregor engine | 254/262 killed (96.95%), eight reviewed survivors, zero unresolved |
 | 0.1.0-SNAPSHOT JAR | 24,831 bytes, SHA-256 `d7c71f80b3ce2c1ee2a435481542f8bb670596b319102d0c7a943948b6ff4a01` |
 | 1.0.0 candidate JAR | 24,800 bytes, SHA-256 `24539f881ad384e352c937e2b2d195e393a0f22ac03f1757d6298ea79aa758ab` |
 | Production dependencies | 0 in the POM, only java.base required by the binary |
@@ -34,9 +35,9 @@ comments and blanks. Generated files, Python and the JMH harness are separate.
 See [testing](docs/testing.md) for reproduction commands and report paths,
 [benchmarking](docs/benchmarking.md) for latency, allocation and throughput,
 and [release preparation](docs/releasing.md) for the unsigned bundle.
-Two JVM launches of the non-forked JMH comparison verified equivalent
-inputs before timing. The API took about 209 µs to advance 10,000 working
-days versus 2,094 µs for direct scanning. Prefix indexes were fastest for
+Two exploratory JVM launches and a forked JMH run verified equivalent
+inputs before timing. The API took about 203 µs in the forked run to advance 10,000 working
+days versus 2,126 µs for direct scanning. Prefix indexes were fastest for
 repeated long counts at a cost of construction and retained memory.
 [Decisions](docs/decisions/0001-domain-and-selection.md) record the choice.
 
@@ -44,8 +45,8 @@ repeated long counts at a cost of construction and retained memory.
 
 - The evidence agent independently derived and tested fixtures, checked the
   law, reviewed API and implementation and prepared five CI workflows. The
-  2005 amendment commenced on 1 April. No rule mismatch was found. Medium
-  limitation. [banking evidence](docs/sources.md) does not establish
+  2005 amendment commenced on 1 April. No rule mismatch was found. A medium-severity
+  limitation in the [banking evidence](docs/sources.md) concerns
   continuous historical operation, especially before 2008.
 - The facts agent implemented annual rules, localised enums, date facts
   and their focused tests. It reviewed range and business code and ran the
@@ -59,6 +60,14 @@ repeated long counts at a cost of construction and retained memory.
   bounded day difference. Changing addition to subtraction in DateRange's
   hash changes hash values while preserving the equality contract. All
   eight remain in the denominator. No exclusions were added.
+- The Maven profile also reports three null-return mutations in the fixed,
+  weekday and Easter rule factories (AnnualRule lines 16, 22 and 28). They
+  are genuine changes. The enums retain the rules built during class
+  initialisation. Running each mutation in a fresh JVM before the enum
+  constants initialise makes the Christmas acceptance test fail for all
+  three. They count as survivors in the official Maven result. PIT's own
+  probe count is 283/284 lines. The line and branch gate uses JaCoCo's
+  independent counters.
 - The benchmark agent implemented and measured the four alternatives
   and the API, cross-checked long offsets and reviewed trade-offs.
   The coordinating agent implemented ranges, business calendars, build,
@@ -69,9 +78,19 @@ repeated long counts at a cost of construction and retained memory.
   Strict javac, Kotlin compilation and Javadoc passed. The JVM reports
   native-access and deprecated Unsafe warnings from Kotlin tooling and an
   Unsafe warning from JMH. No such dependency is shipped in the library.
-- The restricted execution environment cannot open loopback sockets.
-  Direct engine results and exploratory JMH measurements are separate from
-  the Maven PIT profile and managed JMH forks. Run the standard checks in
-  a normal terminal before declaring release readiness. The current report
-  does not establish hosted CI status, namespace control, signing or
-  publication. There is no earlier release for a binary compatibility diff.
+- The sandbox disallows loopback sockets. The standard Maven PIT profile
+  was therefore run in a separate terminal with the same temporary Maven
+  cache. SHA-256 verification covered the POM, wrapper, sources, tests,
+  fixtures, benchmark inputs and mutation checker. Compiled production
+  and test classes matched the candidate byte for byte. The module
+  descriptor carries the release version. The extra isolated PIT run
+  helps diagnose survivors and does not increase the official score.
+- A separate run against the 1.0.0 JAR expanded the independent annual
+  generator over all 2,925,592 supported dates. Every classification
+  matched. This is supplementary calculation evidence, including dates
+  already counted above. It cannot verify future laws or historical
+  settlement operations.
+- The local checks do not establish hosted CI status, namespace control,
+  signing or publication. There is no earlier release for a binary
+  compatibility diff. Reviewers found no outstanding critical or high
+  issues. Independent human review is still absent.

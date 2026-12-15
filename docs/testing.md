@@ -5,6 +5,15 @@ GNU core utilities and tar, unzip, and curl or wget. Set `JAVA_HOME` for
 this shell only if needed. Maven Central access is needed on first use.
 PIT and forked JMH use loopback sockets.
 
+In a restricted workspace, run `./mvnw -o clean verify` once the wrapper
+and dependencies are cached in `~/.m2`. If anything is missing, request
+network access for the same command without `-o`. Each extra profile or
+separate POM may need its own initial download. If socket creation fails
+with `Operation not permitted`, request permission to run the affected
+PIT or JMH command outside the sandbox. Offline mode still needs loopback
+for those checks. If the sandbox mounts `.git` read-only, request write
+access for the specific authorised Git operation. Leave file modes intact.
+
 From the project root on Linux, run these steps. Save reports before another
 `clean`. The two profiles can also run together.
 
@@ -67,3 +76,12 @@ TZ=Pacific/Kiritimati JAVA_TOOL_OPTIONS='-Duser.language=tr -Duser.country=TR -D
 GitHub runs build, mutation, benchmark, CodeQL and Pages jobs separately.
 Local configuration checks cannot establish whether a hosted scanner,
 publication service or branch protection is enabled.
+
+## Interpreting the candidate reports
+
+The standard Maven run killed 251 of 262 mutations (95.80%). It had no
+timeouts, errors or uncovered mutants. Keep all 11 survivors in its score.
+[Development evidence](../DEVELOPMENT.md) explains why three factory
+mutations fail the existing tests in a separate JVM and how the other
+eight affect the implementation. For the coverage gate, use the JaCoCo
+report. PIT counts its own mutation instrumentation separately.
