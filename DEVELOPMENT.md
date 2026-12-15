@@ -9,9 +9,12 @@ or publication is claimed.
 
 ## Measurement record, 15 December 2026
 
-The verification checkout starts from `de43669`. Implementation snapshot
-`39c041c` in the local verification clone includes the library, tests, build,
-consumers and benchmarks. Use the revision file in each reproduction
+The implementation starts from `de43669`. Commit `39c041c` introduced the
+library, tests, consumers and benchmarks. The GitHub project is
+[martinaasa/swedishcalendar](https://github.com/martinaasa/swedishcalendar).
+Repository links follow the confirmed origin. The Maven artifactId remains
+`swedish-calendar`. Updating the POM links changed the JAR digest because
+Maven embeds the POM. Use the revision file in each reproduction
 directory for the precise revision of that run. Recompute counts with
 `python3 scripts/metrics.py` after verification. Physical Java lines include
 comments and blanks. Generated files, Python and the JMH harness are separate.
@@ -28,8 +31,8 @@ comments and blanks. Generated files, Python and the JMH harness are separate.
 | JaCoCo 0.8.14 | 283/283 lines, 144/144 branches across all production logic |
 | Maven PIT 1.20.3 | 251/262 killed (95.80%), 11 survivors, zero uncovered or unresolved |
 | PIT 1.20.3, isolated Gregor engine | 254/262 killed (96.95%), eight reviewed survivors, zero unresolved |
-| 0.1.0-SNAPSHOT JAR | 24,831 bytes, SHA-256 `d7c71f80b3ce2c1ee2a435481542f8bb670596b319102d0c7a943948b6ff4a01` |
-| 1.0.0 candidate JAR | 24,800 bytes, SHA-256 `24539f881ad384e352c937e2b2d195e393a0f22ac03f1757d6298ea79aa758ab` |
+| 0.1.0-SNAPSHOT JAR | 24,831 bytes, SHA-256 `0c253589561a2ae86a7d211dbda0bb5a68c0c1d24728e6d5ab0534d8cb046ee2` |
+| 1.0.0 candidate JAR | 24,800 bytes, SHA-256 `502546660c57b14a8418ddcca62934c19470c6d4bbf8949530e716e3d8683739` |
 | Production dependencies | 0 in the POM, only java.base required by the binary |
 
 See [testing](docs/testing.md) for reproduction commands and report paths,
@@ -78,9 +81,9 @@ repeated long counts at a cost of construction and retained memory.
   Strict javac, Kotlin compilation and Javadoc passed. The JVM reports
   native-access and deprecated Unsafe warnings from Kotlin tooling and an
   Unsafe warning from JMH. No such dependency is shipped in the library.
-- The sandbox disallows loopback sockets. The standard Maven PIT profile
-  was therefore run in a separate terminal with the same temporary Maven
-  cache. SHA-256 verification covered the POM, wrapper, sources, tests,
+- The restricted sandbox disallows loopback sockets. The first standard
+  Maven PIT run used a separate terminal. A subsequent run with authorised
+  socket access checked the 1.0.0 export directly. SHA-256 verification covered the POM, wrapper, sources, tests,
   fixtures, benchmark inputs and mutation checker. Compiled production
   and test classes matched the candidate byte for byte. The module
   descriptor carries the release version. The extra isolated PIT run

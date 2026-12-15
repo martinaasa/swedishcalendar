@@ -7,7 +7,7 @@
   <version>0.1.0-SNAPSHOT</version>
   <name>Swedish Calendar</name>
   <description>Swedish holidays, observances and business day arithmetic for Java 25.</description>
-  <url>https://github.com/martinaasa/swedish-calendar</url>
+  <url>https://github.com/martinaasa/swedishcalendar</url>
   <licenses>
     <license>
       <name>MIT License</name>
@@ -19,9 +19,9 @@
     <developer><id>martinaasa</id><name>Martin Aasa</name></developer>
   </developers>
   <scm>
-    <connection>scm:git:https://github.com/martinaasa/swedish-calendar.git</connection>
-    <developerConnection>scm:git:ssh://git@github.com/martinaasa/swedish-calendar.git</developerConnection>
-    <url>https://github.com/martinaasa/swedish-calendar</url>
+    <connection>scm:git:https://github.com/martinaasa/swedishcalendar.git</connection>
+    <developerConnection>scm:git:ssh://git@github.com/martinaasa/swedishcalendar.git</developerConnection>
+    <url>https://github.com/martinaasa/swedishcalendar</url>
   </scm>
   <properties>
     <maven.compiler.release>25</maven.compiler.release>
