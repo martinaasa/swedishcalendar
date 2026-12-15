@@ -1,0 +1,77 @@
+# Development evidence
+
+The [brief](AGENTS.md), [goal](GOAL.md), [engineering requirements](docs/requirements.md),
+[calendar rules](docs/calendar-rules.md) and [API contract](docs/api-design.md)
+govern this candidate. Martin Aasa chose Java 25, the supported dates, public
+contracts, MIT licence, release coordinates and quality thresholds. Codex
+implemented the library and automated checks. No independent human review
+or publication is claimed.
+
+## Measurement record, 15 December 2026
+
+The verification checkout starts from `de43669`. Implementation snapshot
+`39c041c` in the local verification clone includes the library, tests, build,
+consumers and benchmarks. Use the revision file in each reproduction
+directory for the precise revision of that run. Recompute counts with
+`python3 scripts/metrics.py` after verification. Physical Java lines include
+comments and blanks. Generated files, Python and the JMH harness are separate.
+
+| Item | Observed value |
+| --- | --- |
+| Host | Ubuntu 26.04.1 x86-64, Ryzen 7 3700X, 16 logical processors, 30 GiB RAM |
+| Toolchain | OpenJDK 25.0.5.1+2, Maven 3.9.12 via Wrapper 3.3.4, Kotlin 2.3.0 |
+| Java source | 10 production files, 1,381 lines. 7 test files, 824 lines |
+| Surefire | 27 Jupiter tests and 1 jqwik property, 0 failures, errors or skips |
+| Property | 500 generated checks, seed 199020052100. These belong to one test |
+| Independent fixtures | 77,066 fully classified dates and 7,799 additional Easter dates |
+| Navigation invariants | 76,701 dates on three standard calendars, all within the fixture interval |
+| JaCoCo 0.8.14 | 283/283 lines, 144/144 branches across all production logic |
+| PIT 1.20.3, direct Gregor engine | 254/262 killed (96.95%), eight reviewed survivors, zero unresolved |
+| 0.1.0-SNAPSHOT JAR | 24,831 bytes, SHA-256 `d7c71f80b3ce2c1ee2a435481542f8bb670596b319102d0c7a943948b6ff4a01` |
+| 1.0.0 candidate JAR | 24,800 bytes, SHA-256 `24539f881ad384e352c937e2b2d195e393a0f22ac03f1757d6298ea79aa758ab` |
+| Production dependencies | 0 in the POM, only java.base required by the binary |
+
+See [testing](docs/testing.md) for reproduction commands and report paths,
+[benchmarking](docs/benchmarking.md) for latency, allocation and throughput,
+and [release preparation](docs/releasing.md) for the unsigned bundle.
+Two JVM launches of the non-forked JMH comparison verified equivalent
+inputs before timing. The API took about 209 µs to advance 10,000 working
+days versus 2,094 µs for direct scanning. Prefix indexes were fastest for
+repeated long counts at a cost of construction and retained memory.
+[Decisions](docs/decisions/0001-domain-and-selection.md) record the choice.
+
+## Review and limitations
+
+- The evidence agent independently derived and tested fixtures, checked the
+  law, reviewed API and implementation and prepared five CI workflows. The
+  2005 amendment commenced on 1 April. No rule mismatch was found. Medium
+  limitation. [banking evidence](docs/sources.md) does not establish
+  continuous historical operation, especially before 2008.
+- The facts agent implemented annual rules, localised enums, date facts
+  and their focused tests. It reviewed range and business code and ran the
+  default PIT Gregor mutators with standard interceptors in isolated JVMs.
+  A medium test gap exposed by mutation testing concerned a 366-day leap
+  year with every date included. A dedicated regression now kills the
+  boundary mutant.
+- Three surviving candidate predicates in AnnualRule only force extra exact
+  comparisons. Three direction boundaries cannot differ when the sign is
+  always +1 or −1. Division and multiplication by that sign agree for the
+  bounded day difference. Changing addition to subtraction in DateRange's
+  hash changes hash values while preserving the equality contract. All
+  eight remain in the denominator. No exclusions were added.
+- The benchmark agent implemented and measured the four alternatives
+  and the API, cross-checked long offsets and reviewed trade-offs.
+  The coordinating agent implemented ranges, business calendars, build,
+  packaging, release workflow, consumer examples, navigation, property and
+  acceptance checks, and reconciled the reviews. No open high or critical
+  defects were identified.
+- An initial JPMS build failure was fixed with [build-only ASM](docs/decisions/0002-build-and-releases.md).
+  Strict javac, Kotlin compilation and Javadoc passed. The JVM reports
+  native-access and deprecated Unsafe warnings from Kotlin tooling and an
+  Unsafe warning from JMH. No such dependency is shipped in the library.
+- The restricted execution environment cannot open loopback sockets.
+  Direct engine results and exploratory JMH measurements are separate from
+  the Maven PIT profile and managed JMH forks. Run the standard checks in
+  a normal terminal before declaring release readiness. The current report
+  does not establish hosted CI status, namespace control, signing or
+  publication. There is no earlier release for a binary compatibility diff.
