@@ -1,0 +1,37 @@
+name: Benchmark
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  jmh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.5+1.2' # JDK 25.0.5.1+2
+      - name: Compare results and run forked JMH trials
+        run: bash benchmarks/run.sh --ci
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: benchmark-results
+          path: |
+            benchmarks/target/run.*/environment.txt
+            benchmarks/target/run.*/equivalence.txt
+            benchmarks/target/run.*/results-*.json
+            benchmarks/target/run.*/run-*.log
+            benchmarks/target/run.*/summary.csv
+          if-no-files-found: error
+          retention-days: 14
