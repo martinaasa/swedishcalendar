@@ -1,12 +1,35 @@
 # Release procedure
 
 The maintainer controls all public changes. No steps here grant approval.
-The first target is 1.0.0. Apply [Semantic Versioning](https://semver.org/)
-to the public API, describe calendar behaviour changes and migration
-implications, and use a major release for a new Java LTS baseline. For
-subsequent releases compare the previous stable JAR with japicmp and
-review behavioural differences separately. There is no prior release for
-1.0.0. Update the version guards and release workflow for the next version.
+
+## Release 1.0.0
+
+The first stable release, [v1.0.0](https://github.com/martinaasa/swedishcalendar/releases/tag/v1.0.0),
+points to `e413cdd17e54d5e3e88442219b6609238e3dcb81`. The source POM retains
+`0.1.0-SNAPSHOT`. The candidate build sets the version to `1.0.0` in clean
+exports. The coordinates are `se.martinaasa:swedish-calendar:1.0.0`.
+
+| Verification | Value |
+| --- | --- |
+| Binary JAR SHA-256 | `502546660c57b14a8418ddcca62934c19470c6d4bbf8949530e716e3d8683739` |
+| Signing key fingerprint | `C11A F55C B2B2 68DC DEB2 E1EB 60FF 9E6F 8A0C C9AE` |
+
+The GitHub release provides unsigned downloads. For Maven Central, the
+maintainer submitted a locally signed bundle through the Central Portal
+on 15 December 2026. The bundle came from the `unsigned` artefact of
+[run 49650191768](https://github.com/martinaasa/swedishcalendar/actions/runs/49650191768).
+All five detached signatures and 20 checksums passed verification after
+extraction. The maintainer waived independent approval for this release
+only. The GitHub signing and staging job was skipped.
+
+## Preparing the next version
+
+Apply [Semantic Versioning](https://semver.org/) to the public API, describe
+calendar behaviour changes and migration implications, and use a major
+release for a new Java LTS baseline. Use 1.0.0 as the first japicmp baseline
+and review behavioural differences separately. Before building, update the
+version guards in `scripts/reproduce.sh` and `.github/workflows/release.yml`.
+The paths below illustrate the 1.0.0 build.
 
 ## Local dry run
 

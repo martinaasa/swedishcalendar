@@ -2,10 +2,10 @@
 
 The [brief](AGENTS.md), [goal](GOAL.md), [engineering requirements](docs/requirements.md),
 [calendar rules](docs/calendar-rules.md) and [API contract](docs/api-design.md)
-govern this candidate. Martin Aasa chose Java 25, the supported dates, public
+governed the development of 1.0.0. Martin Aasa chose Java 25, the supported dates, public
 contracts, MIT licence, release coordinates and quality thresholds. Codex
-implemented the library and automated checks. No independent human review
-or publication is claimed.
+implemented the library and automated checks. The [release record](docs/releasing.md#release-100)
+covers the tagged build, signing and manual submission.
 
 ## Measurement record, 15 December 2026
 
@@ -32,7 +32,7 @@ comments and blanks. Generated files, Python and the JMH harness are separate.
 | Maven PIT 1.20.3 | 251/262 killed (95.80%), 11 survivors, zero uncovered or unresolved |
 | PIT 1.20.3, isolated Gregor engine | 254/262 killed (96.95%), eight reviewed survivors, zero unresolved |
 | 0.1.0-SNAPSHOT JAR | 24,831 bytes, SHA-256 `0c253589561a2ae86a7d211dbda0bb5a68c0c1d24728e6d5ab0534d8cb046ee2` |
-| 1.0.0 candidate JAR | 24,800 bytes, SHA-256 `502546660c57b14a8418ddcca62934c19470c6d4bbf8949530e716e3d8683739` |
+| 1.0.0 release JAR | 24,800 bytes, SHA-256 `502546660c57b14a8418ddcca62934c19470c6d4bbf8949530e716e3d8683739` |
 | Production dependencies | 0 in the POM, only java.base required by the binary |
 
 See [testing](docs/testing.md) for reproduction commands and report paths,
