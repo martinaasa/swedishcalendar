@@ -8,8 +8,8 @@ changes still require explicit maintainer approval.
 ## Release 1.0.0
 
 The first stable release, [v1.0.0](https://github.com/martinaasa/swedishcalendar/releases/tag/v1.0.0),
-points to `e413cdd17e54d5e3e88442219b6609238e3dcb81`. The source POM retains
-`0.1.0-SNAPSHOT`. The candidate build sets the version to `1.0.0` in clean
+points to `e413cdd17e54d5e3e88442219b6609238e3dcb81`. The POM at that tag contains
+`0.1.0-SNAPSHOT`. That candidate build set the version to `1.0.0` in clean
 exports. The coordinates are `se.martinaasa:swedish-calendar:1.0.0`.
 
 | Verification | Value |
@@ -29,9 +29,15 @@ extraction. The GitHub signing and staging job was skipped.
 Apply [Semantic Versioning](https://semver.org/) to the public API, describe
 calendar behaviour changes and migration implications, and use a major
 release for a new Java LTS baseline. Use 1.0.0 as the first japicmp baseline
-and review behavioural differences separately. Before building, update the
-version guards in `scripts/reproduce.sh` and `.github/workflows/release.yml`.
-The paths below illustrate the 1.0.0 build.
+and review behavioural differences separately.
+
+Set the root project's version in `pom.xml` to the next intended release
+with a `-SNAPSHOT` suffix. Commit this change before the dry run.
+For example, `1.0.1-SNAPSHOT` produces `1.0.1`. Both local and hosted
+candidate builds read the committed POM and require a numeric
+`MAJOR.MINOR.PATCH-SNAPSHOT` without leading zeroes. A normal build keeps
+the snapshot suffix. After publication, advance the POM to the next
+development version. No script or workflow edits are needed.
 
 ## Local dry run
 
@@ -45,14 +51,16 @@ The paths below illustrate the 1.0.0 build.
    POM, and reruns verification, quality, packaging and consumer checks. It
    compares the binary bytes and SHA-256 files, then copies the unsigned
    repository layout to `target/candidate/`. A pre-existing candidate stops
-   the copy. Use a fresh checkout for a new run.
+   the copy. Use a fresh checkout for a new run. Check the version in
+   `target/candidate-version` against the intended release. This file stays
+   outside the bundle and supplies the optional signing job with the version.
 3. From the first candidate tree in `target/reproduction.*/a`, run
    `bash scripts/mutation.sh`
    and `sha256sum -c binary.sha256`. Review survivors and confirm original
    results. The staged candidate is separate from this build.
 4. Inspect the module descriptor, documentation, test counts and checksums.
    The bundle has a binary, sources, Javadoc, POM and CycloneDX JSON in
-   `se/martinaasa/swedish-calendar/1.0.0/`. The binary JAR contains the
+   `se/martinaasa/swedish-calendar/<version>/`. The binary JAR contains the
    licence, module descriptor and Maven metadata. Compare the embedded
    coordinates with the standalone POM and check the SBOM's root digest.
    No signatures or credentials are required for these local steps.

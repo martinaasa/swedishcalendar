@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       revision:
-        description: Reviewed full main commit SHA for 1.0.0
+        description: Reviewed full main commit SHA
         required: true
         type: string
       stage:
@@ -16,7 +16,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: central-1.0.0
+  group: central-publication
   cancel-in-progress: false
 
 jobs:
@@ -24,6 +24,8 @@ jobs:
     if: github.ref == 'refs/heads/main' && inputs.revision == github.sha
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    outputs:
+      version: ${{ steps.build.outputs.version }}
     permissions:
       contents: read
     steps:
@@ -36,7 +38,11 @@ jobs:
           java-version: '25.0.5+1.2'
       - name: Bootstrap Maven
         run: bash scripts/bootstrap-maven.sh
-      - run: bash scripts/reproduce.sh --candidate
+      - name: Build reproducible candidate
+        id: build
+        run: |
+          bash scripts/reproduce.sh --candidate
+          echo "version=$(cat target/candidate-version)" >> "$GITHUB_OUTPUT"
       - name: Require mutation coverage of the candidate
         run: |
           cd target/reproduction.*/a
@@ -62,6 +68,7 @@ jobs:
           path: bundle
       - name: Verify inventory and sign reviewed files
         env:
+          VERSION: ${{ needs.candidate.outputs.version }}
           KEY: ${{ secrets.CENTRAL_SIGNING_KEY }}
           PASSPHRASE: ${{ secrets.CENTRAL_SIGNING_PASSPHRASE }}
         run: |
@@ -69,7 +76,8 @@ jobs:
           cd bundle
           test "$(find . -type f | wc -l)" -eq 25
           test -z "$(find . -type l)"
-          prefix=se/martinaasa/swedish-calendar/1.0.0/swedish-calendar-1.0.0
+          [[ $VERSION =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          prefix="se/martinaasa/swedish-calendar/$VERSION/swedish-calendar-$VERSION"
           files=("$prefix"{.pom,.jar,-sources.jar,-javadoc.jar,-cyclonedx.json})
           for f in "${files[@]}"; do
             for alg in md5 sha1 sha256 sha512; do
