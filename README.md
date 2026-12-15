@@ -1,5 +1,10 @@
 # Swedish Calendar
 
+[![Maven Central](https://img.shields.io/maven-central/v/se.martinaasa/swedish-calendar)](https://central.sonatype.com/artifact/se.martinaasa/swedish-calendar)
+[![Java 25+](https://img.shields.io/badge/Java-25%2B-orange)](#installation)
+[![MIT licence](https://img.shields.io/badge/License-MIT-green)](LICENSE)
+[![Build and verify](https://github.com/martinaasa/swedishcalendar/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/martinaasa/swedishcalendar/actions/workflows/build.yml?query=branch%3Amain)
+
 Find Swedish holidays, count working days and adjust ISO dates on Java 25.
 The library is immutable and thread-safe and uses only `java.base`. It needs
 no network, data files, time zone or default locale.
