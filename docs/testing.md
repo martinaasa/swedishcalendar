@@ -23,8 +23,7 @@ From the project root on Linux, run these steps. Save reports before another
 bash scripts/verify.sh
 python3 scripts/metrics.py
 bash scripts/reproduce.sh
-./mvnw -B clean verify -Pmutation
-python3 scripts/check-mutations.py
+bash scripts/mutation.sh
 bash benchmarks/run.sh --ci
 ```
 
@@ -45,6 +44,11 @@ bash benchmarks/run.sh --ci
   `target/pit-reports/index.html` and `mutations.xml`. The Python check
   uses the exact killed fraction, requires at least 95% and fails for
   errors, timeouts or missing coverage. Investigate every survivor.
+  The shared script retries Maven startup once if needed. It gives PIT a
+  fixed 15 seconds above the scaled test duration because a mutant can
+  bypass the weekday filter and repeat the Easter calculation on every
+  date. The tests and score check run once. For a cached offline run use
+  `MAVEN_ARGS=-o bash scripts/mutation.sh` with loopback access.
 - [Benchmark instructions](benchmarking.md) describe equivalence checks
   and how to repeat the longer measurements.
 

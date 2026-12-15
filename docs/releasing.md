@@ -22,7 +22,7 @@ review behavioural differences separately. There is no prior release for
    repository layout to `target/candidate/`. A pre-existing candidate stops
    the copy. Use a fresh checkout for a new run.
 3. From the first candidate tree in `target/reproduction.*/a`, run
-   `./mvnw -B clean verify -Pmutation`, `python3 scripts/check-mutations.py`
+   `bash scripts/mutation.sh`
    and `sha256sum -c binary.sha256`. Review survivors and confirm original
    results. The staged candidate is separate from this build.
 4. Inspect the module descriptor, documentation, test counts and checksums.
