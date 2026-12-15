@@ -1,12 +1,37 @@
 # Release procedure
 
-The maintainer controls all public changes. No steps here grant approval.
-The first target is 1.0.0. Apply [Semantic Versioning](https://semver.org/)
-to the public API, describe calendar behaviour changes and migration
-implications, and use a major release for a new Java LTS baseline. For
-subsequent releases compare the previous stable JAR with japicmp and
-review behavioural differences separately. There is no prior release for
-1.0.0. Update the version guards and release workflow for the next version.
+The maintainer reviews the build, signs locally with GnuPG and publishes
+manually through the Central Portal. This is the standard procedure for
+the single-maintainer project. A second reviewer is optional. Public
+changes still require explicit maintainer approval.
+
+## Release 1.0.0
+
+The first stable release, [v1.0.0](https://github.com/martinaasa/swedishcalendar/releases/tag/v1.0.0),
+points to `e413cdd17e54d5e3e88442219b6609238e3dcb81`. The source POM retains
+`0.1.0-SNAPSHOT`. The candidate build sets the version to `1.0.0` in clean
+exports. The coordinates are `se.martinaasa:swedish-calendar:1.0.0`.
+
+| Verification | Value |
+| --- | --- |
+| Binary JAR SHA-256 | `502546660c57b14a8418ddcca62934c19470c6d4bbf8949530e716e3d8683739` |
+| Signing key fingerprint | `C11A F55C B2B2 68DC DEB2 E1EB 60FF 9E6F 8A0C C9AE` |
+
+The GitHub release provides unsigned downloads. For Maven Central, the
+maintainer submitted a locally signed bundle through the Central Portal
+on 15 December 2026. The bundle came from the `unsigned` artefact of
+[run 49650191768](https://github.com/martinaasa/swedishcalendar/actions/runs/49650191768).
+All five detached signatures and 20 checksums passed verification after
+extraction. The GitHub signing and staging job was skipped.
+
+## Preparing the next version
+
+Apply [Semantic Versioning](https://semver.org/) to the public API, describe
+calendar behaviour changes and migration implications, and use a major
+release for a new Java LTS baseline. Use 1.0.0 as the first japicmp baseline
+and review behavioural differences separately. Before building, update the
+version guards in `scripts/reproduce.sh` and `.github/workflows/release.yml`.
+The paths below illustrate the 1.0.0 build.
 
 ## Local dry run
 
@@ -47,31 +72,34 @@ Recheck at release time.
   cannot establish namespace control. Account verification remains manual.
 - Confirm the SCM and project URLs, MIT licence, developer details and
   coordinates. Publish the signing public key using Central's supported key
-  servers. Protect GitHub's `central` environment with required reviewers,
-  no self-approval and a protected main branch. Store only environment
-  secrets for the armoured private signing key (`CENTRAL_SIGNING_KEY`),
-  passphrase (`CENTRAL_SIGNING_PASSPHRASE`) and base64-encoded Portal
-  token username and password joined by a colon (`CENTRAL_BEARER`).
-  Never pass secrets to pull requests or build jobs.
-- After approval to push, require passing hosted checks on the reviewed
-  SHA, including CodeQL and forked benchmarks. Enable GitHub Pages from
-  Actions and install Renovate separately. No public tag is required
-  for the dry run.
-- Dispatch [the release workflow](../.github/workflows/release.yml) on main
-  with the exact SHA. Leave `stage` false for an unsigned rehearsal.
-  Compare checksums on matching JDK and Maven toolchains. Obtain explicit
-  approval to stage, dispatch with `stage` true, inspect the unsigned
-  artefact and approve the protected environment only for that revision.
-  The signing job has no source checkout. It checks all four digests
-  (MD5, SHA-1, SHA-256 and SHA-512), signs and verifies all five files
-  and uploads a Maven-layout ZIP with `USER_MANAGED`. Signatures and
-  checksums do not recursively sign one another.
-- Record the returned deployment ID. Confirm `VALIDATED` in the Portal.
-  The final Publish action is manual and requires separate explicit
-  approval. Confirm `PUBLISHED`, retrieve the files independently and verify
-  the signatures, coordinates and consumers. Only with approval, tag the
-  reviewed source revision and record the deterministic version substitution
-  and release hashes in the release notes.
+  servers. Confirm the full fingerprint before signing.
+
+## Local signing and manual publication
+
+1. Confirm all hosted checks passed on the selected commit, including
+   CodeQL and forked benchmarks. Run the [release workflow](../.github/workflows/release.yml)
+   on `main` with that full SHA and **leave `stage` unchecked**. Verify the
+   run revision and download its `unsigned` artefact into a private directory.
+2. Check the five files listed above and their MD5, SHA-1, SHA-256 and
+   SHA-512 digests. Reject unexpected files or symbolic links. Compare the
+   binary SHA-256 with the local dry run and repeat the metadata checks.
+3. Work on a copy. For each of the five primary files, set `file` to its
+   path and `fingerprint` to the verified full signing fingerprint. Run
+   `gpg --local-user "${fingerprint}!" --digest-algo SHA256 --armor --detach-sign "$file"`.
+   Use Pinentry for the passphrase. Leave checksum files unsigned.
+4. Create a ZIP with `se/` at the root. Test it with `unzip -t` and extract
+   into a fresh directory. Confirm exactly 30 files, recheck all 20 digests
+   and verify all five signatures in a separate keyring using the published
+   public key. Check each `VALIDSIG` fingerprint. Record the ZIP SHA-256.
+5. The maintainer uploads the ZIP to [Central Deployments](https://central.sonatype.com/publishing/deployments)
+   and records the deployment ID. After `VALIDATED`, confirm the coordinates
+   and select **Publish**. Wait for `PUBLISHED`, download the public files
+   and verify the signatures, coordinates and consumers. Record the source
+   revision, version substitution and hashes in the release notes.
+
+The optional GitHub signing job is outside this procedure. Before adopting
+it, restrict the `central` environment to protected `main`, require an
+independent reviewer and prevent self-review.
 
 ## Recovery
 

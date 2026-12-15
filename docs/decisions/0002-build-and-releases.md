@@ -21,6 +21,6 @@ once a previous stable binary exists. The first release has no such baseline.
 
 Keep the development POM at 0.1.0-SNAPSHOT. Materialise 1.0.0 only in clean
 exports, compare unsigned JARs, and inspect sources, documentation, SBOM and
-checksums before an approval-controlled signing step. Only the maintainer
-can complete publication. An SBOM of the published library has one root and
+checksums. The maintainer signs locally and publishes manually through
+the Central Portal as described in the [release procedure](../releasing.md). An SBOM of the published library has one root and
 no dependencies. Kotlin, JMH and the test and build tools have separate scope.
