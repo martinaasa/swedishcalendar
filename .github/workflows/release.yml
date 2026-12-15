@@ -1,0 +1,96 @@
+name: Prepare Central publication
+
+on:
+  workflow_dispatch:
+    inputs:
+      revision:
+        description: Reviewed full main commit SHA for 1.0.0
+        required: true
+        type: string
+      stage:
+        description: Request approval to sign and stage on Central for manual publication
+        required: true
+        default: false
+        type: boolean
+
+permissions: {}
+
+concurrency:
+  group: central-1.0.0
+  cancel-in-progress: false
+
+jobs:
+  candidate:
+    if: github.ref == 'refs/heads/main' && inputs.revision == github.sha
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25.0.5+1.2'
+      - name: Bootstrap Maven
+        run: bash scripts/bootstrap-maven.sh
+      - run: bash scripts/reproduce.sh --candidate
+      - name: Require mutation coverage of the candidate
+        run: |
+          cd target/reproduction.*/a
+          bash scripts/mutation.sh
+          sha256sum -c binary.sha256
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned
+          path: target/candidate/
+          if-no-files-found: error
+          retention-days: 7
+
+  sign-and-stage:
+    needs: candidate
+    if: inputs.stage && github.ref == 'refs/heads/main' && inputs.revision == github.sha
+    environment: central
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: unsigned
+          path: bundle
+      - name: Verify inventory and sign reviewed files
+        env:
+          KEY: ${{ secrets.CENTRAL_SIGNING_KEY }}
+          PASSPHRASE: ${{ secrets.CENTRAL_SIGNING_PASSPHRASE }}
+        run: |
+          set -euo pipefail
+          cd bundle
+          test "$(find . -type f | wc -l)" -eq 25
+          test -z "$(find . -type l)"
+          prefix=se/martinaasa/swedish-calendar/1.0.0/swedish-calendar-1.0.0
+          files=("$prefix"{.pom,.jar,-sources.jar,-javadoc.jar,-cyclonedx.json})
+          for f in "${files[@]}"; do
+            for alg in md5 sha1 sha256 sha512; do
+              test "$(cat "$f.$alg")" = "$("${alg}sum" "$f" | cut -d' ' -f1)"
+            done
+          done
+          export GNUPGHOME
+          GNUPGHOME=$(mktemp -d)
+          printf '%s' "$KEY" | gpg --batch --import
+          unset KEY
+          for f in "${files[@]}"; do
+            printf '%s\n' "$PASSPHRASE" | gpg --batch --pinentry-mode loopback \
+              --passphrase-fd 0 --armor --detach-sign "$f"
+            gpg --batch --verify "$f.asc" "$f"
+          done
+          zip -qr ../central.zip se
+      - name: Stage for manual review in the Central Portal
+        env:
+          TOKEN: ${{ secrets.CENTRAL_BEARER }}
+        run: |
+          set -euo pipefail
+          printf 'Authorization: Bearer %s\n' "$TOKEN" | curl --fail-with-body --silent --show-error \
+            -H @- --form bundle=@central.zip \
+            'https://central.sonatype.com/api/v1/publisher/upload?publishingType=USER_MANAGED'
