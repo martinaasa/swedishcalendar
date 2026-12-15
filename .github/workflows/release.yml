@@ -34,6 +34,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '25.0.5+1.2'
+      - name: Bootstrap Maven
+        run: bash scripts/bootstrap-maven.sh
       - run: bash scripts/reproduce.sh --candidate
       - name: Require mutation coverage of the candidate
         run: |

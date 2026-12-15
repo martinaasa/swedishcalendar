@@ -14,6 +14,11 @@ PIT or JMH command outside the sandbox. Offline mode still needs loopback
 for those checks. If the sandbox mounts `.git` read-only, request write
 access for the specific authorised Git operation. Leave file modes intact.
 
+Each CI job that uses Maven first runs `bash scripts/bootstrap-maven.sh`.
+If the distribution download fails, the wrapper retries after 5, 15 and
+30 seconds. Each download must match the pinned SHA-256 digest. The
+retry loop covers only `./mvnw --version`.
+
 From the project root on Linux, run these steps. Save reports before another
 `clean`. The two profiles can also run together.
 
@@ -44,7 +49,7 @@ bash benchmarks/run.sh --ci
   `target/pit-reports/index.html` and `mutations.xml`. The Python check
   uses the exact killed fraction, requires at least 95% and fails for
   errors, timeouts or missing coverage. Investigate every survivor.
-  The shared script retries Maven startup once if needed. It gives PIT a
+  The shared mutation script gives PIT a
   fixed 15 seconds above the scaled test duration because a mutant can
   bypass the weekday filter and repeat the Easter calculation on every
   date. The tests and score check run once. For a cached offline run use

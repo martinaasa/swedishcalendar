@@ -21,6 +21,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '25.0.5+1.2' # JDK 25.0.5.1+2
+      - name: Bootstrap Maven
+        run: bash scripts/bootstrap-maven.sh
       - name: Check independent fixture provenance and generated files
         run: |
           python3 src/test/resources/reference-data/generate.py
