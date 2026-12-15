@@ -81,7 +81,9 @@ jobs:
           files=("$prefix"{.pom,.jar,-sources.jar,-javadoc.jar,-cyclonedx.json})
           for f in "${files[@]}"; do
             for alg in md5 sha1 sha256 sha512; do
-              test "$(cat "$f.$alg")" = "$("${alg}sum" "$f" | cut -d' ' -f1)"
+              expected=$(cat "$f.$alg")
+              actual=$("${alg}sum" "$f" | cut -d' ' -f1)
+              test "$expected" = "$actual"
             done
           done
           export GNUPGHOME
